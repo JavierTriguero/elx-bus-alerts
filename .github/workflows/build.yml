@@ -1,0 +1,46 @@
+# Compila la app en un Mac de GitHub y deja un .ipa sin firmar
+# (pestaña Actions → la última ejecución → Artifacts → BusElx-ipa).
+# Ese .ipa se instala en el iPhone desde Windows con Sideloadly.
+name: Build iOS
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar XcodeGen
+        run: brew install xcodegen
+
+      - name: Generar proyecto Xcode
+        run: xcodegen generate
+
+      - name: Compilar (sin firmar)
+        run: |
+          xcodebuild \
+            -project BusElx.xcodeproj \
+            -scheme BusElx \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Empaquetar .ipa
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/BusElx.app Payload/
+          zip -qry BusElx.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BusElx-ipa
+          path: BusElx.ipa
