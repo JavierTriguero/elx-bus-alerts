@@ -169,7 +169,7 @@ final class AlertManager: ObservableObject {
             lineColorHex: alert.colorHex
         )
         let content = ActivityContent(
-            state: BusActivityAttributes.ContentState(arrivalDate: alert.arrivalDate, updatedAt: Date())
+            state: BusActivityAttributes.ContentState(arrivalDate: alert.arrivalDate, updatedAt: Date()),
             staleDate: alert.arrivalDate.addingTimeInterval(120)
         )
         return try? Activity.request(attributes: attributes, content: content, pushType: nil).id
@@ -179,7 +179,7 @@ final class AlertManager: ObservableObject {
         guard let activity = Activity<BusActivityAttributes>.activities.first(where: { $0.id == alert.activityId })
         else { return }
         let content = ActivityContent(
-            state: BusActivityAttributes.ContentState(arrivalDate: alert.arrivalDate, updatedAt: Date())
+            state: BusActivityAttributes.ContentState(arrivalDate: alert.arrivalDate, updatedAt: Date()),
             staleDate: alert.arrivalDate.addingTimeInterval(120)
         )
         Task { await activity.update(content) }
